@@ -1,0 +1,20 @@
+[
+    {
+        "codigo": "1",
+        "nombre": "1",
+        "precio": 1.0,
+        "stock": 5
+    },
+    {
+        "codigo": "2",
+        "nombre": "2",
+        "precio": 2.0,
+        "stock": 2
+    },
+    {
+        "codigo": "3",
+        "nombre": "3",
+        "precio": 3.0,
+        "stock": 3
+    }
+]

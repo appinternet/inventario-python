@@ -1,3 +1,7 @@
+import json
+
+
+nombre_archivo="inventario.json"
 def titulo(msj):
     print("\n=== Sistema de inventario ===")
     print(msj,"\n")
@@ -11,7 +15,7 @@ def menu():
     
 def agregar_producto(inventario):
     codigo = input("Codigo: ")
-    if buscar_producto(inventario,codigo) is None:
+    if codigo_buscar(inventario,codigo) is None:
         nombre = input("Nombre: ")
         while True:
             try:
@@ -38,7 +42,7 @@ def agregar_producto(inventario):
     else:
         print("Codigo ya existe")
     
-def buscar_producto(inventario,codigoBuscar):
+def codigo_buscar(inventario,codigoBuscar):
     for producto in inventario:
         if codigoBuscar == producto['codigo']:
             return producto
@@ -70,9 +74,12 @@ def respuesta(mensaje):
         
     
 def opcion1(inventario):
+    """
+    Agrega productos al inventario
+    validando que no se repita un codigo
+    """
     titulo("--Agregar Producto")
     while True:
-        print("== nuevo producto ==")
         producto = agregar_producto(inventario)
         if producto is not None:
             inventario.append(producto)
@@ -82,10 +89,15 @@ def opcion1(inventario):
             print("-"*30)
             
 def opcion2(inventario):
+    """
+    busca un producto del inventario
+    y muestra sus caractaristicas
+    """
+    
     titulo("--Buscar Producto")
     while True:
         buscarProducto = input("Codigo a buscar: ")
-        producto = buscar_producto(inventario,buscarProducto)
+        producto = codigo_buscar(inventario,buscarProducto)
         if producto is not None:
             mostrar_producto(producto) 
         else:
@@ -110,7 +122,7 @@ def valida_menu():
 def modificar_stock(inventario):
     titulo("--Modificar Stock")
     codigo= input("Ingresa codigo del Producto: ")
-    producto = buscar_producto(inventario,codigo)
+    producto = codigo_buscar(inventario,codigo)
     if producto is not None:
         print("")
         mostrar_producto(producto)
@@ -129,27 +141,57 @@ def modificar_stock(inventario):
 def eliminar_producto(inventario):
     titulo("--Eliminar Producto")
     codigo= input("Ingresa codigo del Producto: ")
-    producto = buscar_producto(inventario,codigo)
+    producto = codigo_buscar(inventario,codigo)
     if producto is not None:
         inventario.remove(producto)
         print("Producto eliminado...")
     else:
         print("Producto no encontrado..")
         
+def guardar_inventario(inventario):
+    """
+    Guarda el inventario y sus modificaciones
+    en un archivo JSON.
+    """
+    with open(nombre_archivo, "w") as archivo:
+        json.dump(inventario, archivo, indent=4)
         
-inventario = []    
-while True:
-    opcion = valida_menu()
-    if opcion == 1:
-        opcion1(inventario)
-    elif opcion ==2:
-        opcion2(inventario)
-    elif opcion == 3:
-        modificar_stock(inventario)
-    elif opcion == 4:
-        eliminar_producto(inventario)
-    elif opcion == 5:
-        titulo("--Mostrar Inventario")
-        mostrar_inventario(inventario)
-    elif opcion == 0:
-        break
+def cargar_inventario():
+    """
+    Carga el inventario desde un archivo JSON.
+
+    Si el archivo no existe, devuelve una lista vacía.
+
+    Retorna:
+        list: Lista de productos.
+    """
+    try:
+        with open(nombre_archivo,"r") as archivo:
+            print("Archivo Cargado..")
+            return json.load(archivo)
+    except FileNotFoundError:
+        print("Inventario no encontrado, crearemos uno nuevo. ")
+        return [] 
+def main():        
+    inventario = cargar_inventario()
+    while True:
+        opcion = valida_menu()
+        if opcion == 1:
+            opcion1(inventario)
+            guardar_inventario(inventario)
+        elif opcion ==2:
+            opcion2(inventario)
+        elif opcion == 3:
+            modificar_stock(inventario)
+            guardar_inventario(inventario)
+        elif opcion == 4:
+            eliminar_producto(inventario)
+            guardar_inventario(inventario)
+        elif opcion == 5:
+            titulo("--Mostrar Inventario")
+            mostrar_inventario(inventario)
+        elif opcion == 0:
+            print("Gracias por utilizar Sistemas de inventario..")
+            break
+if __name__ == "__main__":
+    main()
